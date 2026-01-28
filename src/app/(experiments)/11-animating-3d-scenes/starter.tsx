@@ -1,26 +1,58 @@
 "use client";
 
-import { PerspectiveCamera, useGLTF } from "@react-three/drei";
+import { useGSAP } from "@gsap/react";
+import { OrbitControls, PerspectiveCamera, useGLTF } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
+import gsap from "gsap";
+import { useState } from "react";
+import { Group, PointLight } from "three";
 
 export default function Page() {
-  return (
-    <div className="absolute h-screen w-screen top-0 left-0 bg-black">
-      <Canvas>
-        <group>
-          <Scene />
-        </group>
-        <PerspectiveCamera fov={28} makeDefault position={[0, 1.5, 5]} />
-        <ambientLight intensity={0.1} />
-        <pointLight position={[30, 3, 5]} intensity={20} />
-        <color args={["black"]} attach="background" />
-      </Canvas>
-    </div>
-  );
+	const [groupRef, setGroupRef] = useState<Group | null>(null);
+	const [lightRef, setLightRef] = useState<PointLight | null>(null);
+	useGSAP(() => {
+		if (!groupRef || !lightRef) return
+		gsap.from(groupRef.position, {
+			y: -1,
+		})
+
+		gsap.from(groupRef.rotation, {
+			x: 0.5,
+			duration: 1,
+			ease: "power2.out"
+		})
+
+		gsap.from(lightRef, {
+			intensity: 0,
+			duration: 1.2,
+			ease: "power2.out"
+		})
+
+		gsap.to(lightRef.position, {
+			x: -4,
+			duration: 1.2,
+			ease: "power2.out"
+		})
+
+	}, { dependencies: [groupRef, lightRef] })
+	return (
+		<div className="absolute h-screen w-screen top-0 left-0 bg-black">
+			<Canvas>
+				<group ref={setGroupRef}>
+					<Scene />
+				</group>
+				<PerspectiveCamera fov={28} makeDefault position={[0, 1.5, 8]} />
+				<ambientLight intensity={0.1} />
+				<pointLight ref={setLightRef} position={[2, 2, 2]} intensity={20} />
+				<color args={["black"]} attach="background" />
+				{/* <OrbitControls /> */}
+			</Canvas>
+		</div>
+	);
 }
 
 function Scene() {
-  const { scene } = useGLTF("/models/rover/source/Perseverance.glb");
+	const { scene } = useGLTF("/models/rover/source/Perseverance.glb");
 
-  return <primitive object={scene} />;
+	return <primitive object={scene} />;
 }

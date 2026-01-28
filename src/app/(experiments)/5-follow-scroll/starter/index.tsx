@@ -26,7 +26,15 @@ function Animation() {
   const containerRef = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
-      const tl = gsap.timeline();
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          pin: ".pinned",
+          scrub: 1,
+        },
+      });
 
       tl.set(".outline-logo", {
         opacity: 1,
@@ -49,9 +57,9 @@ function Animation() {
   return (
     <div
       ref={containerRef}
-      className="h-screen relative bg-black border border-[#444]"
+      className="h-[300vh] relative bg-black border border-[#444]"
     >
-      <div className="flex h-screen justify-center items-center">
+      <div className="flex pinned h-screen justify-center items-center">
         <div className="realtive">
           <OutlineLogo className="outline-logo opacity-0 absolute" />
           <SolidLogo className="solid-logo opacity-0 relative" />

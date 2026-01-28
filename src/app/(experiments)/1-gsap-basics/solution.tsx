@@ -18,7 +18,7 @@ export default function Page() {
         autoAlpha: 0,
         y: 200,
         duration: 0.4,
-        stagger: 0.03,
+        stagger: 2,
         ease: "circ.out",
       });
     },
